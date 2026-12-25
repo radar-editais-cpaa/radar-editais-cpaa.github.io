@@ -1,0 +1,47 @@
+{
+  "fx_rates": {
+    "BRL": 1.0,
+    "EUR": 6.20,
+    "USD": 5.80,
+    "GBP": 7.35,
+    "CHF": 6.55
+  },
+  "high_value_threshold_brl": 1000000.0,
+  "urgent_days": 15,
+  "warning_days": 30,
+  "http": {
+    "timeout_seconds": 25,
+    "max_retries": 2,
+    "backoff_seconds": 1.5,
+    "max_workers": 6,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) CaptacaoEditaisCPAA/1.0 (+Embrapa Amazonia Ocidental)",
+    "max_detail_fetches_per_source": 20,
+    "max_pdf_bytes": 15728640,
+    "max_pdfs_per_run": 15
+  },
+  "gemini": {
+    "model": "gemini-3.5-flash-lite",
+    "fallback_model": "gemini-flash-lite-latest",
+    "backend": "aistudio",
+    "api_base": "https://generativelanguage.googleapis.com/v1beta",
+    "min_delay_seconds": 3.0,
+    "batch_size": 8,
+    "max_items_per_run": 120,
+    "max_retries": 3,
+    "request_timeout_seconds": 90,
+    "enable_grounded_discovery": false,
+    "discovery_max_queries": 4,
+    "temperature": 0.1
+  },
+  "paths": {
+    "db_path": "data/editais.db",
+    "output_dir": "output",
+    "pdf_cache_dir": "data/pdf_cache"
+  },
+  "dedup": {
+    "title_similarity_threshold": 0.84
+  },
+  "panorama": {
+    "suframa_note": "Programas Prioritários ativos na SUFRAMA/CAPDA (gov.br/suframa/pt-br/assuntos/pdi/modalidades/pps): PPBio — Bioeconomia (IDESAM), PPI 4.0 — Indústria 4.0 (CITS Amazonas) e PPFRH — Formação de Recursos Humanos (Fundação Matias Machline). Os programas PPED e PPEI encontram-se atualmente sem coordenação ativa na SUFRAMA."
+  }
+}

@@ -1,0 +1,492 @@
+[
+  {
+    "id": "eu_funding_tenders",
+    "name": "EU Funding & Tenders Portal (Horizon Europe / LIFE / Global Europe)",
+    "agency": "Comissão Europeia / Horizon Europe",
+    "type": "eu_sedia_api",
+    "tier": "api",
+    "scope": "internacional",
+    "url": "https://api.tech.ec.europa.eu/search-api/prod/rest/search",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true,
+    "queries": [
+      "Amazon forest biodiversity",
+      "agroforestry sustainable agriculture",
+      "bioeconomy climate resilience",
+      "aquaculture tropical soil"
+    ],
+    "page_size": 15
+  },
+  {
+    "id": "grants_gov",
+    "name": "Grants.gov (USDA / NSF / DOE / NOAA)",
+    "agency": "Grants.gov (Governo dos EUA)",
+    "type": "grants_gov_api",
+    "tier": "api",
+    "scope": "internacional",
+    "url": "https://api.grants.gov/v1/api/search2",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true,
+    "queries": [
+      "Amazon forest biodiversity",
+      "tropical agriculture agroforestry",
+      "climate resilience bioeconomy",
+      "aquaculture soil carbon"
+    ],
+    "rows_per_query": 15
+  },
+  {
+    "id": "atlas_do_fomento",
+    "name": "Atlas do Fomento (Rede de Segurança - Dados Abertos)",
+    "agency": "Atlas do Fomento",
+    "type": "atlas_fomento",
+    "tier": "agregador",
+    "scope": "nacional",
+    "url": "https://www.atlasdofomento.com.br",
+    "candidate_endpoints": [
+      "https://www.atlasdofomento.com.br/rss.xml",
+      "https://www.atlasdofomento.com.br/feed.xml",
+      "https://www.atlasdofomento.com.br/api/editais",
+      "https://www.atlasdofomento.com.br/dados.json",
+      "https://www.atlasdofomento.com.br/editais.json"
+    ],
+    "enabled": true,
+    "major_agency": false,
+    "verify_ssl": true
+  },
+  {
+    "id": "cnpq_govbr",
+    "name": "CNPq — Chamadas Públicas (gov.br)",
+    "agency": "CNPq",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao",
+    "extra_urls": [
+      "https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao?b_start:int=20"
+    ],
+    "fallback_urls": [
+      "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026"
+    ],
+    "link_patterns": ["chamada-no-", "chamada-publica", "/chamadas/todas-as-chamadas/"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "cnpq_memoria",
+    "name": "CNPq — Chamadas Públicas (Portal Legado)",
+    "agency": "CNPq",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "http://memoria2.cnpq.br/web/guest/chamadas-publicas",
+    "link_patterns": ["chamada", "edital", "resultado", "selecao"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": false
+  },
+  {
+    "id": "finep_chamadas",
+    "name": "FINEP — Chamadas Públicas Abertas (API Oficial)",
+    "agency": "FINEP",
+    "type": "finep_api",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.finep.gov.br/o/c/chamadapublicas?sort=dataDePublicacao:desc&pageSize=50",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "confap_editais",
+    "name": "CONFAP — Editais e Cooperação Internacional",
+    "agency": "CONFAP",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://confap.org.br/pt/editais",
+    "link_patterns": ["/editais/", "chamada", "call"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "fundo_amazonia",
+    "name": "Fundo Amazônia / BNDES — Chamadas Públicas",
+    "agency": "Fundo Amazônia / BNDES",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "regional_am",
+    "url": "https://www.fundoamazonia.gov.br/pt/como-apresentar-projetos/chamadas-publicas/",
+    "link_patterns": ["chamada", "edital", "programa", "selecao"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "embrapii_chamadas",
+    "name": "EMBRAPII — Chamadas Públicas (RSS Oficial)",
+    "agency": "EMBRAPII",
+    "type": "rss",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://embrapii.org.br/chamadas-publicas/feed/",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "capes_editais",
+    "name": "CAPES — Editais e Seleções",
+    "agency": "CAPES",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais",
+    "link_patterns": ["edital", "chamada", "selecao", ".pdf"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "bndes_chamadas",
+    "name": "BNDES — Chamadas Públicas",
+    "agency": "BNDES",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.bndes.gov.br/wps/portal/site/home/transparencia/licitacoes-contratos/chamadas-publicas",
+    "link_patterns": ["chamada", "edital", "selecao", "floresta", "amazonia", "bioeconomia"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "mma_editais",
+    "name": "MMA — Editais de Sociobioeconomia (Prospera Amazônia / Editais)",
+    "agency": "MMA",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/mma/pt-br/composicao/sbc/dpeb/programa-nacional-de-sociobioeconomia-prospera",
+    "fallback_urls": [
+      "https://www.gov.br/mma/pt-br/acesso-a-informacao/editais"
+    ],
+    "link_patterns": ["edital", "chamamento", "chamada", ".pdf"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "mda_editais",
+    "name": "MDA — Agricultura Familiar e Cooperativismo",
+    "agency": "MDA",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/mda/pt-br/acesso-a-informacao/acoes-e-programas",
+    "fallback_urls": [
+      "https://www.gov.br/mda/pt-br"
+    ],
+    "link_patterns": ["edital", "chamada", "chamamento", "coopera"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "mapa_editais",
+    "name": "MAPA — Ministério da Agricultura e Pecuária",
+    "agency": "MAPA",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/agricultura/pt-br/assuntos/inovacao",
+    "fallback_urls": [
+      "https://www.gov.br/agricultura/pt-br"
+    ],
+    "link_patterns": ["edital", "chamada", "chamamento", "selecao", "fomento"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "mcti_editais",
+    "name": "MCTI — Ministério da Ciência, Tecnologia e Inovação",
+    "agency": "MCTI",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.gov.br/mcti/pt-br/acesso-a-informacao/acoes-e-programas/chamadas-publicas",
+    "fallback_urls": [
+      "https://www.gov.br/mcti/pt-br"
+    ],
+    "link_patterns": ["edital", "chamada", "selecao", "fomento"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "fapeam_editais",
+    "name": "FAPEAM — Editais (Amazonas)",
+    "agency": "FAPEAM",
+    "type": "html_list",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://www.fapeam.am.gov.br/editais/?aba=editais-abertos",
+    "fallback_urls": [
+      "https://www.fapeam.am.gov.br/editais/",
+      "https://www.fapeam.am.gov.br/editais/?aba=fluxo-continuo"
+    ],
+    "link_patterns": ["/editais/", "edital", "chamada", "resolucao"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "suframa_capda",
+    "name": "SUFRAMA / CAPDA — Programas Prioritários Ativos (PPBio, PPI 4.0, PPFRH)",
+    "agency": "CAPDA / SUFRAMA",
+    "type": "suframa_pps",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://www.gov.br/suframa/pt-br/assuntos/pdi/modalidades/pps",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "ppfrh_fmm",
+    "name": "PPFRH / Fundação Matias Machline (CAPDA/SUFRAMA)",
+    "agency": "PPFRH / Fundação Matias Machline (CAPDA)",
+    "type": "html_list",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://www.fundacaomatiasmachline.org.br/ppfrh/",
+    "link_patterns": ["edital", "chamada", "ppfrh", "selecao", "bolsa", "curso", ".pdf"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "ppbio_chamadas",
+    "name": "PPBio / IDESAM — Chamadas Oficiais (CAPDA/SUFRAMA)",
+    "agency": "PPBio / IDESAM (CAPDA)",
+    "type": "wp_custom_type",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://chamadas.idesam.org/",
+    "wp_api_url": "https://chamadas.idesam.org/wp-json/wp/v2/chamada?per_page=30",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "ppei_softex_amazonia",
+    "name": "PPEI / Softex Amazônia — Programas Prioritários (CAPDA/SUFRAMA)",
+    "agency": "PPEI / Softex Amazônia (CAPDA)",
+    "type": "wp_custom_type",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://softexamazonia.com.br/o-que-e-ppei/",
+    "wp_api_url": "https://softexamazonia.com.br/wp-json/wp/v2/programa-ppei?per_page=30",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "ppi40_cits",
+    "name": "PPI 4.0 / CITS Amazonas — Indústria 4.0 (CAPDA/SUFRAMA)",
+    "agency": "PPI 4.0 / CITS Amazonas (CAPDA)",
+    "type": "html_list",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://ppi40.cits.br/",
+    "link_patterns": ["chamada", "edital", "credenciamento", "submiss", "projeto", "oportunidade", "programa", "ppi"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "sudam_editais",
+    "name": "SUDAM — Desenvolvimento da Amazônia",
+    "agency": "SUDAM",
+    "type": "html_list",
+    "tier": "regional_am",
+    "scope": "regional_am",
+    "url": "https://www.gov.br/sudam/pt-br/assuntos/chamadas-publicas",
+    "fallback_urls": [
+      "https://www.gov.br/sudam/pt-br"
+    ],
+    "link_patterns": ["edital", "chamada", "chamamento", "selecao", "fomento"],
+    "enabled": true,
+    "major_agency": false,
+    "verify_ssl": true
+  },
+  {
+    "id": "giz_iki",
+    "name": "GIZ / IKI — International Climate Initiative",
+    "agency": "GIZ / IKI (Alemanha)",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.international-climate-initiative.com/en/find-funding/",
+    "fallback_urls": [
+      "https://www.international-climate-initiative.com/en/find-funding/large-grants/",
+      "https://www.international-climate-initiative.com/en/find-funding/medium-grants/"
+    ],
+    "link_patterns": ["large-grants", "medium-grants", "call", "funding"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "belmont_forum",
+    "name": "Belmont Forum — Collaborative Research Actions (CRAs)",
+    "agency": "Belmont Forum",
+    "type": "wp_or_html",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://belmontforum.org/cras/",
+    "wp_api_url": "https://belmontforum.org/wp-json/wp/v2/posts?per_page=15",
+    "link_patterns": ["cra", "call", "funding", "amazon", "forest", "climate", "opportunity"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "idb_bid",
+    "name": "BID / IDB — Calls for Proposals",
+    "agency": "BID / IDB",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.iadb.org/en/how-we-can-work-together/public-sector/calls-proposals",
+    "link_patterns": ["call", "proposal", "grant", "amazon", "innovation", "fund"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "gef_calls",
+    "name": "GEF — Global Environment Facility",
+    "agency": "GEF",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.thegef.org/projects-operations",
+    "link_patterns": ["call", "grant", "program", "amazon", "biodiversity", "funding"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "fao_brasil",
+    "name": "FAO Brasil — Chamadas e Oportunidades",
+    "agency": "FAO / ONU",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.fao.org/brasil/pt/",
+    "link_patterns": ["edital", "chamada", "licitac", "oportunidade", "consultoria", "projeto"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "moore_foundation",
+    "name": "Gordon and Betty Moore Foundation — Initiatives",
+    "agency": "Moore Foundation",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.moore.org/initiatives",
+    "link_patterns": ["andes-amazon", "amazon", "grant", "initiative", "call", "funding"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "serrapilheira",
+    "name": "Instituto Serrapilheira — Chamadas Abertas",
+    "agency": "Instituto Serrapilheira",
+    "type": "wp_or_html",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://serrapilheira.org/chamadas/",
+    "wp_api_url": "https://serrapilheira.org/wp-json/wp/v2/posts?per_page=15",
+    "link_patterns": ["chamada", "edital", "apoio", "grant", "oportunidade"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "pap_mcti_radar",
+    "name": "PAP / MCTI — Radar de Editais (API Pública 29 Agências)",
+    "agency": "PAP / MCTI",
+    "type": "pap_mcti_api",
+    "tier": "agregador",
+    "scope": "nacional",
+    "url": "https://pap.mcti.gov.br/api/editais?limit=200",
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "embrapa_chamadas",
+    "name": "Embrapa — Editais e Chamadas Públicas",
+    "agency": "Embrapa",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.embrapa.br/chamadas-publicas",
+    "fallback_urls": [
+      "https://www.embrapa.br/editais"
+    ],
+    "link_patterns": ["chamada", "edital", "selecao", "inovacao", "apoio"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "fundo_clima_bndes",
+    "name": "Fundo Clima / BNDES — Financiamento Climático e Florestal",
+    "agency": "Fundo Clima / BNDES",
+    "type": "html_list",
+    "tier": "nacional",
+    "scope": "nacional",
+    "url": "https://www.bndes.gov.br/wps/portal/site/home/financiamento/produto/fundo-clima",
+    "link_patterns": ["chamada", "edital", "floresta", "clima", "bioeconomia", "selecao"],
+    "enabled": true,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "gcf_rfp",
+    "name": "Green Climate Fund (GCF) — Requests for Proposals",
+    "agency": "Green Climate Fund (GCF)",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.greenclimate.fund/funding/rfp-rfq",
+    "link_patterns": ["rfp", "proposal", "call", "forest", "amazon", "climate", "grant"],
+    "enabled": false,
+    "major_agency": true,
+    "verify_ssl": true
+  },
+  {
+    "id": "iica_brasil",
+    "name": "IICA Brasil — Cooperação Agrícola e Editais",
+    "agency": "IICA",
+    "type": "html_list",
+    "tier": "internacional",
+    "scope": "internacional",
+    "url": "https://www.iica.int/pt/countries/brazil",
+    "link_patterns": ["edital", "chamada", "licitac", "oportunidade", "agricultura", "amazonia"],
+    "enabled": false,
+    "major_agency": false,
+    "verify_ssl": true
+  }
+]

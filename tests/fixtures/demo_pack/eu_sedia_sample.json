@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "reference": "HORIZON-CL6-2027-FOREST-01",
+      "metadata": {
+        "identifier": ["HORIZON-CL6-2027-FOREST-01"],
+        "title": ["Climate-resilient Amazon forest pathways and agroforestry value chains"],
+        "descriptionByte": ["Collaborative R&I consortium for tropical forest resilience, agroforestry, biodiversity and bioeconomy. Total call budget EUR 25,000,000."],
+        "deadlineDate": ["2027-04-15"],
+        "budgetOverview": ["EUR 25,000,000"],
+        "url": ["https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/horizon-cl6-2027-forest-01"]
+      }
+    },
+    {
+      "reference": "HORIZON-CL6-2027-AQUA-02",
+      "metadata": {
+        "identifier": ["HORIZON-CL6-2027-AQUA-02"],
+        "title": ["Sustainable freshwater aquaculture and climate-smart bioeconomy"],
+        "descriptionByte": ["Research and innovation action focusing on sustainable aquaculture, fish health, and circular bioeconomy. Budget EUR 12 million."],
+        "deadlineDate": ["2027-02-20"],
+        "budgetOverview": ["EUR 12 million"]
+      }
+    }
+  ]
+}

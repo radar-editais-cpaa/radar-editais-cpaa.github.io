@@ -1,0 +1,200 @@
+{
+  "institution": {
+    "name": "Embrapa Amazônia Ocidental",
+    "acronym": "CPAA",
+    "city": "Manaus",
+    "state": "AM",
+    "region": "Norte",
+    "subregion": "Amazônia Ocidental",
+    "legal_nature": "ICT Pública Federal (Empresa Pública de Pesquisa Agropecuária)",
+    "eligible_scopes": [
+      "Amazonas",
+      "Manaus",
+      "Amazônia Ocidental",
+      "Amazônia Legal",
+      "Amazônia",
+      "Região Norte",
+      "ZFM",
+      "Zona Franca de Manaus",
+      "SUFRAMA",
+      "Nacional",
+      "Brasil",
+      "Internacional"
+    ]
+  },
+  "thematic_pillars": {
+    "sistemas_agroflorestais_manejo": {
+      "weight": 10,
+      "keywords": [
+        "sistemas agroflorestais", "agrofloresta", "agroforestry", "safs",
+        "manejo florestal", "forest management", "sistemas florestais", "floresta",
+        "recuperação de áreas degradadas", "restauração florestal", "landscape restoration",
+        "degraded lands", "reforestation", "silvicultura"
+      ]
+    },
+    "bioeconomia_sociobioeconomia": {
+      "weight": 10,
+      "keywords": [
+        "bioeconomia", "bioeconomy", "sociobioeconomia", "sociobiodiversidade",
+        "cadeias de valor", "value chain", "produtos da sociobiodiversidade",
+        "amazônia", "amazonia", "amazon", "tropical forest", "biodiversidade",
+        "biodiversity", "bioinsumos", "recursos genéticos", "genetic resources"
+      ]
+    },
+    "fruticultura_culturas_amazonicas": {
+      "weight": 9,
+      "keywords": [
+        "fruticultura", "guaraná", "guarana", "cupuaçu", "cupuacu", "açaí", "acai",
+        "banana", "citros", "citrus", "camu-camu", "pupunha", "castanha", "cacau",
+        "dendê", "dende", "palma de óleo", "oil palm", "seringueira", "borracha natural",
+        "mandioca", "cassava", "hortaliças", "agricultura familiar", "smallholder",
+        "agroecologia", "agroecology", "segurança alimentar", "food security"
+      ]
+    },
+    "aquicultura_piscicultura": {
+      "weight": 9,
+      "keywords": [
+        "piscicultura", "aquicultura", "aquaculture", "fisheries", "pesca",
+        "recursos pesqueiros", "tambaqui", "pirarucu", "peixes amazônicos"
+      ]
+    },
+    "clima_solo_descarbonizacao": {
+      "weight": 9,
+      "keywords": [
+        "mudanças climáticas", "climate change", "climate resilience", "resiliência climática",
+        "carbono", "carbon", "sequestro de carbono", "descarbonização", "decarbonization",
+        "emissões", "gases de efeito estufa", "ghg", "solo", "soil", "biochar", "biocarvão",
+        "remineralizadores", "recursos hídricos", "water resources", "economia circular",
+        "circular economy", "transição energética", "sustentabilidade", "sustainable agriculture"
+      ]
+    },
+    "biotecnologia_sanidade_tecnologia": {
+      "weight": 8,
+      "keywords": [
+        "biotecnologia", "biotechnology", "genômica", "genomics", "sanidade vegetal",
+        "sanidade animal", "fitossanidade", "uma só saúde", "one health", "pragas",
+        "doenças de plantas", "plant health", "agri-tech", "agricultura digital",
+        "sensoriamento remoto", "remote sensing", "drones", "sistemas autônomos",
+        "mecanização", "agroindústria", "transferência de tecnologia", "extensão tecnológica",
+        "inovação aberta", "pd&i", "p&d", "ict", "cooperativa", "zfm", "capda", "ppbio"
+      ]
+    }
+  },
+  "excluded_state_faps": [
+    {"acronym": "FAPERO", "state": "RO", "patterns": ["\\bfapero\\b", "amparo.{0,25}rond[oô]nia"]},
+    {"acronym": "FAPESPA", "state": "PA", "patterns": ["\\bfapespa\\b", "amparo.{0,25}par[aá]\\b"]},
+    {"acronym": "FAPEAC", "state": "AC", "patterns": ["\\bfapeac\\b", "amparo.{0,25}acre\\b"]},
+    {"acronym": "FAPEAP", "state": "AP", "patterns": ["\\bfapeap\\b", "amparo.{0,25}amap[aá]\\b"]},
+    {"acronym": "FAPERR", "state": "RR", "patterns": ["\\bfaperr\\b", "\\bfaper\\b", "amparo.{0,25}roraima"]},
+    {"acronym": "FAPT", "state": "TO", "patterns": ["\\bfapt\\b", "amparo.{0,25}tocantins"]},
+    {"acronym": "FAPESP", "state": "SP", "patterns": ["\\bfapesp\\b", "amparo.{0,25}s[aã]o paulo"]},
+    {"acronym": "FAPERJ", "state": "RJ", "patterns": ["\\bfaperj\\b", "amparo.{0,25}rio de janeiro"]},
+    {"acronym": "FAPEMIG", "state": "MG", "patterns": ["\\bfapemig\\b", "amparo.{0,25}minas gerais"]},
+    {"acronym": "FAPERGS", "state": "RS", "patterns": ["\\bfapergs\\b", "amparo.{0,25}rio grande do sul"]},
+    {"acronym": "FAPESC", "state": "SC", "patterns": ["\\bfapesc\\b", "amparo.{0,25}santa catarina"]},
+    {"acronym": "Fundação Araucária", "state": "PR", "patterns": ["funda[çc][aã]o arauc[aá]ria", "amparo.{0,25}paran[aá]\\b"]},
+    {"acronym": "FAPDF", "state": "DF", "patterns": ["\\bfapdf\\b", "apoio.{0,25}distrito federal"]},
+    {"acronym": "FAPEG", "state": "GO", "patterns": ["\\bfapeg\\b", "amparo.{0,25}goi[aá]s"]},
+    {"acronym": "FAPEMAT", "state": "MT", "patterns": ["\\bfapemat\\b", "amparo.{0,25}mato grosso\\b(?! do sul)"]},
+    {"acronym": "FUNDECT", "state": "MS", "patterns": ["\\bfundect\\b", "mato grosso do sul"]},
+    {"acronym": "FACEPE", "state": "PE", "patterns": ["\\bfacepe\\b", "amparo.{0,25}pernambuco"]},
+    {"acronym": "FAPESB", "state": "BA", "patterns": ["\\bfapesb\\b", "amparo.{0,25}bahia"]},
+    {"acronym": "FUNCAP", "state": "CE", "patterns": ["\\bfuncap\\b", "apoio.{0,25}cear[aá]"]},
+    {"acronym": "FAPEMA", "state": "MA", "patterns": ["\\bfapema\\b", "amparo.{0,25}maranh[aã]o"]},
+    {"acronym": "FAPEPI", "state": "PI", "patterns": ["\\bfapepi\\b", "amparo.{0,25}piau[ií]"]},
+    {"acronym": "FAPEAL", "state": "AL", "patterns": ["\\bfapeal\\b", "amparo.{0,25}alagoas"]},
+    {"acronym": "FAPITEC", "state": "SE", "patterns": ["\\bfapitec\\b", "apoio.{0,25}sergipe"]},
+    {"acronym": "FAPESQ", "state": "PB", "patterns": ["\\bfapesq\\b", "apoio.{0,25}para[ií]ba"]},
+    {"acronym": "FAPERN", "state": "RN", "patterns": ["\\bfapern\\b", "apoio.{0,25}rio grande do norte"]},
+    {"acronym": "FAPES", "state": "ES", "patterns": ["\\bfapes\\b", "amparo.{0,25}esp[ií]rito santo"]}
+  ],
+  "state_fap_exception_terms": [
+    "fapeam",
+    "confap",
+    "amazônia+10",
+    "amazonia+10",
+    "desafios da amazônia",
+    "amazonas",
+    "manaus",
+    "região norte",
+    "amazônia ocidental",
+    "amazônia legal",
+    "abrangência nacional",
+    "todos os estados",
+    "rede interinstitucional",
+    "multi-institucional",
+    "suframa",
+    "capda",
+    "zfm"
+  ],
+  "excluded_student_only_terms": [
+    "intercâmbio de graduação",
+    "intercambio de graduacao",
+    "mobilidade de graduação",
+    "mobilidade estudantil de graduação",
+    "bolsa de graduação",
+    "graduação sanduíche",
+    "graduacao sanduiche",
+    "alunos de graduação",
+    "estudantes de graduação",
+    "undergraduate exchange",
+    "undergraduate scholarship",
+    "undergraduate fellowship",
+    "high school scholarship",
+    "olimpíada escolar",
+    "ensino fundamental",
+    "prêmio estudantil",
+    "iniciação científica júnior",
+    "pibic júnior",
+    "estágio obrigatório",
+    "estágio remunerado",
+    "jovem aprendiz"
+  ],
+  "researcher_override_terms": [
+    "pesquisador doutor",
+    "pesquisadores",
+    "instituição executora",
+    "instituicoes executoras",
+    "ict",
+    "icts",
+    "embrapa",
+    "produtividade em pesquisa",
+    "pós-doutorado",
+    "pos-doutorado",
+    "extensão tecnológica",
+    "subvenção econômica",
+    "cooperação internacional",
+    "projeto cooperativo"
+  ],
+  "high_value_agencies": [
+    "finep",
+    "bndes",
+    "fundo amazônia",
+    "fundo amazonia",
+    "horizon europe",
+    "eu funding",
+    "european commission",
+    "giz",
+    "iki",
+    "gef",
+    "bid",
+    "idb",
+    "iadb",
+    "fao",
+    "mma",
+    "mda",
+    "mapa",
+    "mcti",
+    "confap",
+    "amazônia+10",
+    "amazonia+10",
+    "embrapii",
+    "capda",
+    "suframa",
+    "moore foundation",
+    "grants.gov",
+    "usda",
+    "nsf",
+    "serrapilheira"
+  ]
+}

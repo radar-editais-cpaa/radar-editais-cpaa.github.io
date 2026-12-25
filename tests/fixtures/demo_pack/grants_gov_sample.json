@@ -1,0 +1,29 @@
+{
+  "errorcode": 0,
+  "msg": "Webservice Succeeds",
+  "data": {
+    "hitCount": 2,
+    "oppHits": [
+      {
+        "id": "399101",
+        "number": "USDA-NIFA-AGRO-2027-001",
+        "title": "International Tropical Agroforestry and Soil Carbon Resilience Grant",
+        "agencyCode": "USDA-NIFA",
+        "agencyName": "USDA National Institute of Food and Agriculture",
+        "openDate": "12/01/2026",
+        "closeDate": "03/15/2027",
+        "oppStatus": "posted"
+      },
+      {
+        "id": "399102",
+        "number": "NSF-26-999",
+        "title": "Closed Amazon Biodiversity Archive Test",
+        "agencyCode": "NSF",
+        "agencyName": "National Science Foundation",
+        "openDate": "01/01/2025",
+        "closeDate": "02/01/2025",
+        "oppStatus": "closed"
+      }
+    ]
+  }
+}

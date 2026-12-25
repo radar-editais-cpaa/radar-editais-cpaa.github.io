@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "captacao-editais-cpaa"
+version = "1.0.0"
+description = "Sistema local de monitoramento, triagem e priorização de editais nacionais e internacionais para a Embrapa Amazônia Ocidental (Manaus/AM)."
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+captacao-editais = "captacao_editais.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

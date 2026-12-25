@@ -1,0 +1,6 @@
+# Dependências OPCIONAIS para recursos aprimorados (crie uma .venv com ./setup_venv.sh).
+# O núcleo do sistema funciona 100% apenas com Python 3.9+ (biblioteca padrão).
+beautifulsoup4>=4.12.0
+openpyxl>=3.1.2
+pypdf>=4.2.0
+certifi>=2024.2.2

@@ -1,0 +1,83 @@
+name: Radar de Editais — Embrapa Amazônia Ocidental (GitHub Pages)
+
+on:
+  schedule:
+    # Segunda e quinta às 06:30 (horário de Brasília = 09:30 UTC)
+    - cron: "30 9 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      use_ai:
+        description: "Usar Gemini API (se GEMINI_API_KEY estiver configurada nos Secrets)"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-radar-editais"
+  cancel-in-progress: false
+
+jobs:
+  collect-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restaurar banco histórico (SQLite)
+        uses: actions/cache@v4
+        with:
+          path: data/editais.db
+          key: radar-editais-db-${{ github.run_id }}
+          restore-keys: |
+            radar-editais-db-
+
+      - name: Instalar dependências opcionais
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt || true; fi
+
+      - name: Executar coleta e geração do painel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONPATH: src
+        run: |
+          if [ "${{ github.event.inputs.use_ai }}" = "false" ] || [ -z "$GEMINI_API_KEY" ]; then
+            python3 -m captacao_editais run --no-ai
+          else
+            python3 -m captacao_editais run
+          fi
+
+      - name: Preparar artefato para GitHub Pages
+        run: |
+          mkdir -p dist
+          cp output/painel_editais.html dist/index.html
+          [ -f output/editais_abertos.csv ] && cp output/editais_abertos.csv dist/ || true
+          [ -f output/editais_sheets.json ] && cp output/editais_sheets.json dist/ || true
+          [ -f output/boletim_email.md ] && cp output/boletim_email.md dist/ || true
+
+      - name: Enviar artefato para GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: collect-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
