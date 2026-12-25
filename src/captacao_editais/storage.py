@@ -259,6 +259,19 @@ class EditalStorage:
                 merged.funder_hint = cand.funder_hint or merged.funder_hint
                 merged.title_pt = cand.title_pt or merged.title_pt
                 merged.partnership_info = cand.partnership_info or merged.partnership_info
+                merged.pdf_url = cand.pdf_url or merged.pdf_url
+                merged.is_rolling = cand.is_rolling or merged.is_rolling
+                if cand.deadline_iso and not merged.deadline_iso:
+                    merged.deadline_iso = cand.deadline_iso
+                    merged.deadline_text = cand.deadline_text
+                    merged.days_remaining = cand.days_remaining
+                    merged.urgency_badge = cand.urgency_badge
+                if (
+                    cand.deadline_text
+                    and cand.deadline_text != "Não informado"
+                    and (not merged.deadline_text or merged.deadline_text == "Não informado")
+                ):
+                    merged.deadline_text = cand.deadline_text
                 merged.analyzed_by = "regras+gemini"
                 merged.analyzed_hash = cand.analyzed_hash or cand.content_hash
             else:

@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .classifier import classify_opportunity, reclassify_existing_edital
-from .collectors import collect_from_source, collect_offline_dir
-from .dates import now_iso
+from .collectors import _extract_page_metadata, collect_from_source, collect_offline_dir
+from .dates import compute_urgency_badge, extract_deadline, now_iso
 from .dedup import deduplicate_editais
 from .exporters import export_all_outputs
 from .gemini_analyzer import GeminiAnalyzer
 from .google_sheets_sync import sync_to_google_sheets
-from .http_client import HttpClient
+from .http_client import HttpClient, HttpClientError
 from .models import (
     STATUS_ABERTO,
     STATUS_DESCARTADO,
@@ -26,7 +26,7 @@ from .models import (
     SourceConfig,
     SourceHealth,
 )
-from .money import DEFAULT_FX_RATES, parse_eu_budget_overview
+from .money import DEFAULT_FX_RATES, extract_money_info, is_high_value, parse_eu_budget_overview
 from .pdf_reader import fetch_and_extract_pdf
 from .storage import EditalStorage
 
@@ -261,6 +261,31 @@ def run_pipeline(
         storage.close()
 
 
+def _needs_deep_enrichment(e: Edital) -> bool:
+    """Identifica editais abertos sem valor ou prazo explícito para busca profunda em página/PDF."""
+    if e.status != STATUS_ABERTO:
+        return False
+    val_low = (e.value_text or "").strip().lower()
+    missing_value = (not e.best_value_brl) and (
+        not val_low
+        or any(
+            tok in val_low
+            for tok in (
+                "não informado",
+                "nao informado",
+                "valor no edital",
+                "consultar edital",
+                "não informado no extrato",
+            )
+        )
+    )
+    dl_low = (e.deadline_text or "").strip().lower()
+    missing_deadline = (not e.is_rolling) and (
+        not e.deadline_iso or "não informado" in dl_low or "nao informado" in dl_low
+    )
+    return missing_value or missing_deadline
+
+
 def _run_gemini_batches(
     storage: EditalStorage,
     gemini: GeminiAnalyzer,
@@ -276,16 +301,29 @@ def _run_gemini_batches(
     gcfg = settings.get("gemini", {})
     http_cfg = settings.get("http", {})
     batch_size = max(1, int(gcfg.get("batch_size", 8)))
-    max_pdfs = int(http_cfg.get("max_pdfs_per_run", 15))
+    max_pdfs = int(http_cfg.get("max_pdfs_per_run", 35))
     max_pdf_bytes = int(http_cfg.get("max_pdf_bytes", 15_728_640))
+    fx_rates = settings.get("fx_rates") or DEFAULT_FX_RATES
+    hv_threshold = float(settings.get("high_value_threshold_brl", 1_000_000.0))
+    urgent_days = int(settings.get("urgent_days", 15))
+    warning_days = int(settings.get("warning_days", 30))
 
     all_current = storage.get_all()
     to_analyze = [
         e for e in all_current
         if e.status == STATUS_ABERTO
-        and (e.analyzed_by != "regras+gemini" or e.analyzed_hash != e.content_hash)
+        and (
+            (e.analyzed_by != "regras+gemini" or e.analyzed_hash != e.content_hash)
+            or (download_pdfs and _needs_deep_enrichment(e) and not (e.analyzed_hash or "").endswith(":deep"))
+        )
     ]
-    to_analyze.sort(key=lambda e: (0 if e.is_high_value else (1 if e.needs_manual_review else 2), -e.score))
+    to_analyze.sort(
+        key=lambda e: (
+            0 if _needs_deep_enrichment(e) else 1,
+            0 if e.is_high_value else (1 if e.needs_manual_review else 2),
+            -e.score,
+        )
+    )
     selected = to_analyze[:ai_limit]
 
     if not selected:
@@ -309,13 +347,80 @@ def _run_gemini_batches(
     for b_idx in range(total_batches):
         chunk = selected[b_idx * batch_size : (b_idx + 1) * batch_size]
         batch_input: List[Tuple[Edital, str]] = []
+        deep_attempted_uids = set()
         for e in chunk:
             ctx = raw_context_by_url.get(e.canonical_url, e.summary)
+            extra_text_parts: List[str] = []
+            needs_deep = _needs_deep_enrichment(e)
+
+            if (
+                download_pdfs
+                and needs_deep
+                and not e.pdf_url
+                and e.canonical_url
+                and not e.canonical_url.lower().endswith(".pdf")
+            ):
+                deep_attempted_uids.add(e.uid)
+                try:
+                    resp = http.get(e.canonical_url)
+                    meta = _extract_page_metadata(resp.text(), resp.url)
+                    if meta.get("text"):
+                        extra_text_parts.append("[CONTEÚDO DA PÁGINA OFICIAL]\n{}".format(meta["text"][:5000]))
+                    if meta.get("pdf_urls"):
+                        e.pdf_url = meta["pdf_urls"][0]
+                except (HttpClientError, Exception):
+                    pass
+
             if download_pdfs and e.pdf_url and pdfs_downloaded < max_pdfs:
-                pdf_txt = fetch_and_extract_pdf(e.pdf_url, http, pdf_cache, max_bytes=max_pdf_bytes)
+                if needs_deep:
+                    deep_attempted_uids.add(e.uid)
+                pdf_txt = fetch_and_extract_pdf(
+                    e.pdf_url,
+                    http,
+                    pdf_cache,
+                    max_bytes=max_pdf_bytes,
+                    max_chars=24000,
+                )
                 if pdf_txt:
-                    ctx = "{}\n\n[TRECHO DO PDF OFICIAL]\n{}".format(ctx, pdf_txt)
+                    extra_text_parts.append("[TRECHO DO PDF OFICIAL]\n{}".format(pdf_txt))
                     pdfs_downloaded += 1
+
+            if extra_text_parts:
+                extra_joined = "\n\n".join(extra_text_parts)
+                ctx = "{}\n\n{}".format(ctx, extra_joined)
+                if needs_deep:
+                    # Rede de segurança determinística caso o Gemini omita valor/prazo presente no PDF
+                    if not e.best_value_brl and (
+                        not e.value_text
+                        or any(
+                            tok in (e.value_text or "").lower()
+                            for tok in ("não informado", "nao informado", "valor no edital", "consultar edital", "não informado no extrato")
+                        )
+                    ):
+                        money = extract_money_info(extra_joined, fx_rates=fx_rates)
+                        if money.max_value_brl:
+                            e.global_value_brl = money.global_value_brl or e.global_value_brl
+                            e.project_value_brl = money.project_value_brl or e.project_value_brl
+                            e.value_text = money.display_text
+                            e.currency = money.currency
+                            if is_high_value(money.max_value_brl, hv_threshold):
+                                e.is_high_value = True
+                    if not e.is_rolling and (
+                        not e.deadline_iso or "não informado" in (e.deadline_text or "").lower()
+                    ):
+                        dl_iso, dl_text, dl_rolling = extract_deadline(extra_joined)
+                        if dl_iso or dl_rolling:
+                            e.deadline_iso = dl_iso or e.deadline_iso
+                            if dl_text and dl_text != "Não informado":
+                                e.deadline_text = dl_text
+                            e.is_rolling = e.is_rolling or dl_rolling
+                            e.days_remaining, e.urgency_badge = compute_urgency_badge(
+                                e.deadline_iso,
+                                is_rolling=e.is_rolling,
+                                urgent_days=urgent_days,
+                                warning_days=warning_days,
+                            )
+
             batch_input.append((e, ctx))
 
         results = gemini.analyze_batch(batch_input)
@@ -324,6 +429,9 @@ def _run_gemini_batches(
         batch_disc = 0
         for upd_e, ok in results:
             if ok:
+                if upd_e.uid in deep_attempted_uids and _needs_deep_enrichment(upd_e):
+                    base_hash = (upd_e.content_hash or "").replace(":deep", "")
+                    upd_e.analyzed_hash = "{}:deep".format(base_hash)
                 batch_ok.append(upd_e)
                 if upd_e.status in (STATUS_DESCARTADO, STATUS_INELEGIVEL):
                     batch_disc += 1

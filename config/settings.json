@@ -17,7 +17,7 @@
     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) CaptacaoEditaisCPAA/1.0 (+Embrapa Amazonia Ocidental)",
     "max_detail_fetches_per_source": 20,
     "max_pdf_bytes": 15728640,
-    "max_pdfs_per_run": 15
+    "max_pdfs_per_run": 35
   },
   "gemini": {
     "model": "gemini-3.5-flash-lite",

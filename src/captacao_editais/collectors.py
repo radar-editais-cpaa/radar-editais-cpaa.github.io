@@ -283,6 +283,44 @@ def _is_good_candidate_link(
     return (pattern_hit and keyword_hit) or bool(_PDF_EXT_RE.search(href) and len(low_text) >= 8)
 
 
+def rank_pdf_urls(candidates: List[Tuple[str, str]]) -> List[str]:
+    """Ranqueia URLs de PDF priorizando o edital/chamada principal (e rerratificações) sobre anexos, manuais e resultados."""
+    best_by_url: Dict[str, Tuple[int, int]] = {}
+    for idx, (url, label) in enumerate(candidates):
+        clean_url = (url or "").strip()
+        if not clean_url:
+            continue
+        filename = urllib.parse.unquote(urllib.parse.urlparse(clean_url).path.rsplit("/", 1)[-1]).lower()
+        blob = "{} {}".format(filename, (label or "").lower())
+        score = 0
+        if "edital" in blob or "chamada" in blob:
+            score += 40
+        if any(
+            tok in blob
+            for tok in ("rerratific", "retific", "regulamento", "termo de refer", "texto integral", "call", "guidelines")
+        ):
+            score += 25
+        if ("edital" in blob) and any(tok in blob for tok in ("2a_rerratific", "3a_rerratific", "rerratific")):
+            score += 12
+        if "2026" in blob or "2027" in blob:
+            score += 6
+
+        if any(tok in blob for tok in ("resultado", "aprovado", "habilitado", "classificado", "homolog", "ata_")):
+            score -= 45
+        if any(tok in blob for tok in ("manual_cliente", "manual do cliente", "tutorial", "faq", "formulario", "planilha", "modelo")):
+            score -= 40
+        if "anexo" in blob and not ("edital" in blob and "anexo_" not in blob):
+            score -= 25
+        if "aviso" in blob:
+            score -= 15
+
+        prev = best_by_url.get(clean_url)
+        if prev is None or score > prev[0]:
+            best_by_url[clean_url] = (score, idx)
+
+    return [u for u, _ in sorted(best_by_url.items(), key=lambda kv: (-kv[1][0], kv[1][1]))]
+
+
 def _extract_page_metadata(html_text: str, page_url: str) -> Dict[str, Any]:
     """Extrai título <h1>, texto principal (sem menus), links de PDF e data/prazo de uma página de detalhe."""
     page_title = ""
@@ -309,15 +347,20 @@ def _extract_page_metadata(html_text: str, page_url: str) -> Dict[str, Any]:
             main_html = m_main.group(2)
 
     plain = strip_html(main_html)
-    pdfs: List[str] = []
+    pdf_candidates: List[Tuple[str, str]] = []
     for link in _extract_links(html_text, page_url):
-        if _PDF_EXT_RE.search(link["href"]) and link["href"] not in pdfs:
-            pdfs.append(link["href"])
+        href = link["href"]
+        href_low = href.lower()
+        if _PDF_EXT_RE.search(href) or (
+            "/documents/" in href_low and (".pdf" in href_low or "download=true" in href_low)
+        ):
+            pdf_candidates.append((href, "{} {}".format(link.get("text", ""), link.get("context", ""))))
+    ranked_pdfs = rank_pdf_urls(pdf_candidates)
     deadline_iso, deadline_text, is_rolling = extract_deadline(plain)
     return {
         "title": page_title,
         "text": plain[:6000],
-        "pdf_urls": pdfs[:5],
+        "pdf_urls": ranked_pdfs[:5],
         "deadline_iso": deadline_iso,
         "deadline_text": deadline_text,
         "is_rolling": is_rolling,
@@ -893,6 +936,48 @@ def parse_finep_api_response(data: Dict[str, Any], source: SourceConfig) -> List
             parts.append("Público-alvo: {}.".format(publico))
         if desc_raw:
             parts.append(desc_raw)
+        fontes_recurso = it.get("fontesDeRecurso") or []
+        if isinstance(fontes_recurso, list) and fontes_recurso:
+            fontes_txt = "; ".join(
+                strip_html(
+                    " ".join(
+                        str(fr.get(k) or "")
+                        for k in ("nome", "titulo", "fonte", "valor", "descricao")
+                        if fr.get(k)
+                    )
+                )
+                if isinstance(fr, dict)
+                else str(fr)
+                for fr in fontes_recurso
+            ).strip()
+            if fontes_txt:
+                parts.append("Fontes de recurso: {}.".format(fontes_txt))
+
+        pdf_candidates: List[Tuple[str, str]] = []
+        for doc in it.get("documentos") or []:
+            if not isinstance(doc, dict):
+                continue
+            dp = doc.get("documentoProprietario") or {}
+            if not isinstance(dp, dict):
+                continue
+            link_obj = dp.get("link") or {}
+            if not isinstance(link_obj, dict):
+                continue
+            href = str(link_obj.get("href") or "").strip()
+            label = " ".join(
+                x
+                for x in (
+                    str(link_obj.get("label") or ""),
+                    str(doc.get("legenda") or ""),
+                    str(doc.get("dataDePublicacao") or ""),
+                )
+                if x
+            )
+            if href and (".pdf" in href.lower() or ".pdf" in label.lower()):
+                full_url = urllib.parse.urljoin("https://www.finep.gov.br", href)
+                pdf_candidates.append((full_url, label))
+        ranked_pdfs = rank_pdf_urls(pdf_candidates)
+
         combined = " ".join(parts).strip()
         is_rolling = is_rolling_text(combined)
         deadline_text = (
@@ -915,6 +1000,7 @@ def parse_finep_api_response(data: Dict[str, Any], source: SourceConfig) -> List
                 deadline_iso=deadline_iso,
                 is_rolling=is_rolling,
                 value_text="Não informado",
+                pdf_urls=ranked_pdfs[:5],
                 major_agency=True,
                 status_hint="aberto",
             )

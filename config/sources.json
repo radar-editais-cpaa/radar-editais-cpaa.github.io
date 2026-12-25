@@ -95,7 +95,7 @@
     "type": "finep_api",
     "tier": "nacional",
     "scope": "nacional",
-    "url": "https://www.finep.gov.br/o/c/chamadapublicas?sort=dataDePublicacao:desc&pageSize=50",
+    "url": "https://www.finep.gov.br/o/c/chamadapublicas?sort=dataDePublicacao:desc&pageSize=50&nestedFields=documentos,fontesDeRecurso",
     "enabled": true,
     "major_agency": true,
     "verify_ssl": true

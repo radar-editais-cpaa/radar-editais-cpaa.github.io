@@ -12,11 +12,13 @@ sys.path.insert(0, str(ROOT / "src"))
 from captacao_editais.classifier import classify_opportunity
 from captacao_editais.collectors import (
     parse_eu_sedia_response,
+    parse_finep_api_response,
     parse_grants_gov_response,
     parse_html_list,
     parse_pap_mcti_api_response,
     parse_rss_or_atom,
 )
+from captacao_editais.pdf_reader import _smart_combine_pdf_pages
 from captacao_editais.gemini_analyzer import GeminiAnalyzer
 from captacao_editais.http_client import HttpResponse
 from captacao_editais.models import CATEGORIES, ELIGIBILITY_PROPONENTE, RawOpportunity, SourceConfig
@@ -532,6 +534,86 @@ class TestCollectorsAndGemini(unittest.TestCase):
         self.assertEqual(items[1].scope, "estadual_mg")
         self.assertTrue(items[1].is_rolling)
         self.assertEqual(items[1].deadline_iso, "2027-03-01")
+
+    def test_rank_pdf_urls_and_finep_documentos(self) -> None:
+        src = SourceConfig(
+            id="finep_chamadas",
+            name="FINEP",
+            agency="FINEP",
+            type="finep_api",
+            tier="nacional",
+            scope="nacional",
+            url="https://www.finep.gov.br/o/c/chamadapublicas",
+            major_agency=True,
+        )
+        payload = {
+            "items": [
+                {
+                    "id": 754098,
+                    "titulo": "Desafios Tecnológicos para Agricultura Familiar",
+                    "situacao": {"key": "aberta", "name": "Aberta"},
+                    "descricaoRawText": "Subvenção econômica para agricultura familiar.",
+                    "documentos": [
+                        {
+                            "documentoProprietario": {
+                                "link": {
+                                    "href": "/documents/20117/206285/Resultado_preliminar_Agricultura.pdf",
+                                    "label": "Resultado_preliminar_Agricultura.pdf",
+                                }
+                            }
+                        },
+                        {
+                            "documentoProprietario": {
+                                "link": {
+                                    "href": "/documents/20117/206285/03_03_26_Anexo_3_HOJE.pdf",
+                                    "label": "03_03_26_Anexo_3_HOJE.pdf",
+                                }
+                            }
+                        },
+                        {
+                            "documentoProprietario": {
+                                "link": {
+                                    "href": "/documents/20117/206285/Manual_Cliente_Cadastro.pdf",
+                                    "label": "Manual_Cliente_Cadastro.pdf",
+                                }
+                            }
+                        },
+                        {
+                            "documentoProprietario": {
+                                "link": {
+                                    "href": "/documents/20120/758476/15_05_2026_DFAF_Edital_2a_RERRATIFICACAO.pdf",
+                                    "label": "15_05_2026_DFAF_Edital_2a_RERRATIFICACAO.pdf",
+                                }
+                            }
+                        },
+                    ],
+                }
+            ]
+        }
+        items = parse_finep_api_response(payload, src)
+        self.assertEqual(len(items), 1)
+        self.assertTrue(items[0].pdf_urls)
+        self.assertIn("15_05_2026_DFAF_Edital_2a_RERRATIFICACAO.pdf", items[0].pdf_urls[0])
+        self.assertTrue(items[0].pdf_urls[0].startswith("https://www.finep.gov.br/"))
+
+    def test_pdf_smart_combine_keeps_late_cronograma_and_budget(self) -> None:
+        pages = []
+        for i in range(1, 25):
+            if i == 20:
+                pages.append(
+                    "Página 20\n"
+                    "CRONOGRAMA DA SELEÇÃO\n"
+                    "Prazo final de submissão de propostas: 30/06/2027.\n"
+                    "Recursos financeiros totais: R$ 150 milhões.\n"
+                    "Fim do cronograma."
+                )
+            else:
+                pages.append(f"Página {i} " + ("Texto genérico de contextualização institucional sem datas. " * 25))
+        combined = _smart_combine_pdf_pages(pages, max_chars=24000)
+        self.assertLessEqual(len(combined), 24000)
+        self.assertIn("TRECHOS DE CRONOGRAMA, PRAZO E RECURSOS NO PDF", combined)
+        self.assertIn("30/06/2027", combined)
+        self.assertIn("R$ 150 milhões", combined)
 
 
 if __name__ == "__main__":
