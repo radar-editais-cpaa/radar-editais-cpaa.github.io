@@ -14,7 +14,7 @@ on:
         options: ["true", "false"]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -66,6 +66,14 @@ jobs:
           [ -f output/editais_abertos.csv ] && cp output/editais_abertos.csv dist/ || true
           [ -f output/editais_sheets.json ] && cp output/editais_sheets.json dist/ || true
           [ -f output/boletim_email.md ] && cp output/boletim_email.md dist/ || true
+
+      - name: Atualizar registro de atividade (evita pausa de 60 dias)
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > last_run.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add last_run.txt
+          git diff --cached --quiet || (git commit -m "chore: registrar execucao automatica [skip ci]" && git push)
 
       - name: Enviar artefato para GitHub Pages
         uses: actions/upload-pages-artifact@v3
