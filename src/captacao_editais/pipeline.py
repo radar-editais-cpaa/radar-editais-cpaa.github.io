@@ -198,6 +198,9 @@ def run_pipeline(
         stats.deduped_items = len(deduped)
 
         # 3. Persistência incremental no SQLite + detecção de prorrogações
+        prev_open_by_uid: Dict[str, Edital] = {
+            e.uid: e for e in storage.get_all() if e.status == STATUS_ABERTO
+        }
         saved_editais, merge_counts = storage.upsert_batch(deduped, title_threshold=dedup_threshold)
         stats.new_items = merge_counts["new"]
         stats.extended_items = merge_counts["extended"]
@@ -245,6 +248,14 @@ def run_pipeline(
             panorama_note,
         )
 
+        # Registro de alterações nos editais abertos (console + Markdown + GitHub Step Summary)
+        changelog_lines, changelog_md = _build_open_diff_report(prev_open_by_uid, final_editais)
+        changelog_path = resolved_out / "changelog_ultima_rodada.md"
+        changelog_path.write_text(changelog_md, encoding="utf-8")
+        if verbose and (prev_open_by_uid or changelog_lines):
+            for ln in changelog_lines:
+                print(ln, flush=True)
+
         # Sincronização opcional gratuita com Google Sheets
         if sync_sheets:
             ok_sync, msg_sync = sync_to_google_sheets(exported_paths["sheets_json"])
@@ -259,6 +270,108 @@ def run_pipeline(
         return stats, exported_paths, final_editais
     finally:
         storage.close()
+
+
+def _build_open_diff_report(
+    prev_open: Dict[str, Edital],
+    final_editais: List[Edital],
+) -> Tuple[List[str], str]:
+    """Gera resumo legível (console + Markdown) dos editais que entraram, saíram ou foram prorrogados."""
+    curr_open = {e.uid: e for e in final_editais if e.status == STATUS_ABERTO}
+    final_by_uid = {e.uid: e for e in final_editais}
+
+    entered = sorted(
+        [curr_open[uid] for uid in curr_open if uid not in prev_open],
+        key=lambda e: (e.agency or "", e.title or ""),
+    )
+    left = sorted(
+        [
+            (prev_open[uid], final_by_uid.get(uid))
+            for uid in prev_open
+            if uid not in curr_open
+        ],
+        key=lambda pair: (pair[0].agency or "", pair[0].title or ""),
+    )
+    extended = sorted(
+        [e for e in curr_open.values() if e.change_type == "PRORROGADO"],
+        key=lambda e: (e.agency or "", e.title or ""),
+    )
+
+    ref_br = dt.date.today().strftime("%d/%m/%Y")
+    md_lines: List[str] = [
+        "## Alterações nos Editais Abertos — {}".format(ref_br),
+        "",
+        "**Total abertos:** {} → {}".format(len(prev_open), len(curr_open)),
+        "",
+    ]
+    console_lines: List[str] = [
+        "",
+        "ALTERAÇÕES NOS EDITAIS ABERTOS ({} -> {}):".format(len(prev_open), len(curr_open)),
+    ]
+
+    if not entered and not left and not extended:
+        msg = "Nenhuma alteração na lista de editais abertos nesta rodada."
+        md_lines.append(msg)
+        console_lines.append("   {}".format(msg))
+        return console_lines, "\n".join(md_lines) + "\n"
+
+    if entered:
+        md_lines.append("### + Entraram nos abertos ({})".format(len(entered)))
+        console_lines.append("   + Entraram nos abertos ({}):".format(len(entered)))
+        for e in entered:
+            val_txt = e.value_text or "Não informado"
+            dl_txt = e.deadline_text or "Não informado"
+            md_lines.append(
+                "- **{}** | {} — Valor: `{}` | Prazo: `{}`".format(
+                    e.agency, e.title, val_txt, dl_txt
+                )
+            )
+            console_lines.append(
+                "     + {} | {} | Valor: {} | Prazo: {}".format(
+                    e.agency, e.title[:90], val_txt, dl_txt
+                )
+            )
+        md_lines.append("")
+
+    if left:
+        md_lines.append("### - Saíram dos abertos ({})".format(len(left)))
+        console_lines.append("   - Saíram dos abertos ({}):".format(len(left)))
+        for old_e, new_e in left:
+            new_status = new_e.status if new_e is not None else "removido"
+            reason = (
+                (new_e.exclusion_reason or "").strip()
+                if new_e is not None
+                else ""
+            )
+            if not reason:
+                dl_info = (new_e.deadline_text if new_e is not None else old_e.deadline_text) or "Não informado"
+                reason = "prazo: {}".format(dl_info) if new_status == "encerrado" else dl_info
+            md_lines.append(
+                "- `[{}]` **{}** | {} — {}".format(
+                    new_status, old_e.agency, old_e.title, reason
+                )
+            )
+            console_lines.append(
+                "     - [{}] {} | {} — {}".format(
+                    new_status, old_e.agency, old_e.title[:90], reason[:110]
+                )
+            )
+        md_lines.append("")
+
+    if extended:
+        md_lines.append("### ~ Prorrogados ({})".format(len(extended)))
+        console_lines.append("   ~ Prorrogados ({}):".format(len(extended)))
+        for e in extended:
+            dl_txt = e.deadline_text or "Não informado"
+            md_lines.append(
+                "- **{}** | {} — Novo prazo: `{}`".format(e.agency, e.title, dl_txt)
+            )
+            console_lines.append(
+                "     ~ {} | {} — Novo prazo: {}".format(e.agency, e.title[:90], dl_txt)
+            )
+        md_lines.append("")
+
+    return console_lines, "\n".join(md_lines) + "\n"
 
 
 def _needs_deep_enrichment(e: Edital) -> bool:
@@ -427,6 +540,7 @@ def _run_gemini_batches(
         batch_ok: List[Edital] = []
         batch_err = 0
         batch_disc = 0
+        batch_disc_items: List[Edital] = []
         for upd_e, ok in results:
             if ok:
                 if upd_e.uid in deep_attempted_uids and _needs_deep_enrichment(upd_e):
@@ -435,6 +549,7 @@ def _run_gemini_batches(
                 batch_ok.append(upd_e)
                 if upd_e.status in (STATUS_DESCARTADO, STATUS_INELEGIVEL):
                     batch_disc += 1
+                    batch_disc_items.append(upd_e)
             else:
                 batch_err += 1
 
@@ -451,6 +566,16 @@ def _run_gemini_batches(
                     ),
                     flush=True,
                 )
+                for d_item in batch_disc_items:
+                    print(
+                        "       × [{}] {} | {} — {}".format(
+                            d_item.status,
+                            d_item.agency,
+                            (d_item.title or "")[:75],
+                            (d_item.exclusion_reason or "")[:90],
+                        ),
+                        flush=True,
+                    )
             else:
                 print(
                     "   - Lote {}/{} falhou: {}".format(b_idx + 1, total_batches, gemini.last_error or "erro desconhecido"),
@@ -588,6 +713,14 @@ def run_reclean(
             storage.get_source_health(),
             panorama_note,
         )
+
+        # Registro de alterações nos editais abertos (console + Markdown + GitHub Step Summary)
+        changelog_lines, changelog_md = _build_open_diff_report(prev_open_by_uid, final_editais)
+        changelog_path = resolved_out / "changelog_ultima_rodada.md"
+        changelog_path.write_text(changelog_md, encoding="utf-8")
+        if verbose and (prev_open_by_uid or changelog_lines):
+            for ln in changelog_lines:
+                print(ln, flush=True)
 
         if sync_sheets:
             ok_sync, msg_sync = sync_to_google_sheets(exported_paths["sheets_json"])

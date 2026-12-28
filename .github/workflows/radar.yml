@@ -59,6 +59,13 @@ jobs:
             python3 -m captacao_editais run
           fi
 
+      - name: Publicar resumo de alterações no GitHub Actions
+        if: always()
+        run: |
+          if [ -f output/changelog_ultima_rodada.md ]; then
+            cat output/changelog_ultima_rodada.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Preparar artefato para GitHub Pages
         run: |
           mkdir -p dist

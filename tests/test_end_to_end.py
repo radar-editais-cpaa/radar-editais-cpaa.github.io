@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from captacao_editais.models import RawOpportunity
-from captacao_editais.pipeline import load_project_configs, run_pipeline
+from captacao_editais.models import Edital, RawOpportunity
+from captacao_editais.pipeline import _build_open_diff_report, load_project_configs, run_pipeline
 from captacao_editais.classifier import classify_opportunity
 from captacao_editais.storage import EditalStorage
 
@@ -148,6 +148,50 @@ class TestEndToEndPipeline(unittest.TestCase):
                 self.assertEqual(saved[0].change_type, "PRORROGADO")
             finally:
                 storage.close()
+
+    def test_open_diff_report_tracks_entered_left_and_extended(self) -> None:
+        old_kept = Edital(
+            uid="u1", canonical_url="https://example.org/1", call_code="c1",
+            title="Edital Prorrogado", agency="CNPq", status="aberto",
+            value_text="R$ 2 milhões", deadline_text="10/02/2027",
+        )
+        old_removed = Edital(
+            uid="u2", canonical_url="https://example.org/2", call_code="c2",
+            title="Chamada Ruído Descartada", agency="CAPES", status="aberto",
+            value_text="R$ 500 mil", deadline_text="20/02/2027",
+        )
+        prev_open = {"u1": old_kept, "u2": old_removed}
+
+        new_kept = Edital(
+            uid="u1", canonical_url="https://example.org/1", call_code="c1",
+            title="Edital Prorrogado", agency="CNPq", status="aberto",
+            value_text="R$ 2 milhões", deadline_text="28/02/2027",
+            change_type="PRORROGADO",
+        )
+        new_removed = Edital(
+            uid="u2", canonical_url="https://example.org/2", call_code="c2",
+            title="Chamada Ruído Descartada", agency="CAPES", status="descartado",
+            exclusion_reason="Fora do escopo de pesquisa da Embrapa CPAA.",
+        )
+        new_entered = Edital(
+            uid="u3", canonical_url="https://example.org/3", call_code="c3",
+            title="Novo Edital Bioeconomia", agency="FINEP", status="aberto",
+            value_text="R$ 10 milhões", deadline_text="30/04/2027",
+        )
+
+        lines, md = _build_open_diff_report(prev_open, [new_kept, new_removed, new_entered])
+        joined_lines = "\n".join(lines)
+        self.assertIn("2 -> 2", joined_lines)
+        self.assertIn("Novo Edital Bioeconomia", joined_lines)
+        self.assertIn("Chamada Ruído Descartada", joined_lines)
+        self.assertIn("Fora do escopo de pesquisa da Embrapa CPAA.", joined_lines)
+        self.assertIn("Edital Prorrogado", joined_lines)
+        self.assertIn("28/02/2027", joined_lines)
+
+        self.assertIn("+ Entraram nos abertos (1)", md)
+        self.assertIn("- Saíram dos abertos (1)", md)
+        self.assertIn("~ Prorrogados (1)", md)
+        self.assertIn("Fora do escopo de pesquisa da Embrapa CPAA.", md)
 
 
 if __name__ == "__main__":
