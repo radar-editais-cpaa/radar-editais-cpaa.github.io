@@ -26,6 +26,7 @@ from .models import (
     Edital,
     RawOpportunity,
     VALID_ELIGIBILITIES,
+    clean_summary_text,
 )
 from .money import DEFAULT_FX_RATES, is_high_value
 
@@ -352,7 +353,7 @@ class GeminiAnalyzer:
         if parsed.get("modalidade"):
             edital.modality = str(parsed["modalidade"])[:220]
         if parsed.get("foco_tematico_resumo"):
-            edital.summary = str(parsed["foco_tematico_resumo"])[:700]
+            edital.summary = clean_summary_text(str(parsed["foco_tematico_resumo"]), max_chars=700)
         if parsed.get("titulo_pt"):
             edital.title_pt = str(parsed["titulo_pt"]).strip()[:300]
         if parsed.get("parceria_necessaria"):

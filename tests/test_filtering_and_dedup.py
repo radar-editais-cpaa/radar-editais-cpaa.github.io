@@ -241,6 +241,35 @@ class TestFilteringAndDedup(unittest.TestCase):
         )
         self.assertIsNotNone(detect_non_call(r_saude, theme_score=30))
 
+    def test_clean_summary_text_never_cuts_mid_word(self) -> None:
+        from captacao_editais.models import clean_summary_text
+
+        ppbio = (
+            "O Programa Prioritário de Bioeconomia (PPBio) é coordenado pelo Instituto de Conservação "
+            "e Desenvolvimento Sustentável da Amazônia ( IDESAM), e possui a finalidade de captar recursos "
+            "de investimentos em PD&I para geração de novos produtos, serviços e negócios voltados a "
+            "Bioeconomia Amazônica. Possuindo as seguintes a brangências : Prospecção de princípios ativos "
+            "e novos materiais a partir da biodiversidade amazônica; Biologia sintética, engenharia metabólica, "
+            "nanobiotecnologia, biomimética e bioinformática; Processos, produtos e serviços destin"
+        )
+        cleaned = clean_summary_text(ppbio, max_chars=550)
+        self.assertTrue(cleaned.endswith("Bioeconomia Amazônica."))
+        self.assertIn("(IDESAM)", cleaned)
+        self.assertNotIn("destin", cleaned)
+
+        long_multi = (
+            "Esta chamada financia projetos de bioeconomia e sistemas agroflorestais na Amazônia. " * 10
+        ).strip()
+        out_multi = clean_summary_text(long_multi, max_chars=400)
+        self.assertLessEqual(len(out_multi), 400)
+        self.assertTrue(out_multi.endswith("."))
+
+        long_single = ("palavra " * 120).strip()
+        out_single = clean_summary_text(long_single, max_chars=300)
+        self.assertLessEqual(len(out_single), 300)
+        self.assertTrue(out_single.endswith("…"))
+        self.assertTrue(out_single[:-1].endswith("palavra"))
+
 
 if __name__ == "__main__":
     unittest.main()

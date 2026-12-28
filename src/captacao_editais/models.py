@@ -1,7 +1,67 @@
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
+
+_SENTENCE_END_RE = re.compile(r"[.!?](?=\s|$)")
+_SENTENCE_END_SPACE_RE = re.compile(r"[.!?](?=\s)")
+_ABBREV_TAIL_RE = re.compile(r"(?:\b(?:n[º°o]|nr|dr|dra|sr|sra|prof|art|inc|ex|etc|tel|vol|p[áa]g|[a-z]))\.$", re.IGNORECASE)
+
+
+def _last_sentence_end(text: str, min_idx: int, require_following_space: bool = False) -> int:
+    pat = _SENTENCE_END_SPACE_RE if require_following_space else _SENTENCE_END_RE
+    last = -1
+    for m in pat.finditer(text):
+        idx = m.start()
+        if idx < min_idx:
+            continue
+        prefix = text[: idx + 1]
+        if _ABBREV_TAIL_RE.search(prefix):
+            continue
+        last = idx
+    return last
+
+
+def clean_summary_text(text: str, max_chars: int = 550) -> str:
+    """Limpa e encurta resumos sem cortar palavras ou frases ao meio."""
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not s:
+        return ""
+    s = re.sub(r"\(\s+", "(", s)
+    s = re.sub(r"\s+([,.;:!?)])", r"\1", s)
+
+    if len(s) > max_chars:
+        min_sent = max(100, int(max_chars * 0.45))
+        idx = _last_sentence_end(s[: max_chars + 1], min_idx=min_sent, require_following_space=False)
+        if idx != -1:
+            return s[: idx + 1].strip()
+
+        min_semi = max(100, int(max_chars * 0.55))
+        semi = s[:max_chars].rfind(";")
+        if semi >= min_semi:
+            return s[:semi].rstrip(" ,;:-–—(/") + "…"
+
+        cut = s[: max_chars - 1].rfind(" ")
+        if cut < 80:
+            cut = max_chars - 1
+        return s[:cut].rstrip(" ,;:-–—(/") + "…"
+
+    if len(s) > 120 and s[-1] not in ".!?…)\"'”":
+        min_sent = max(100, int(len(s) * 0.45))
+        idx = _last_sentence_end(s, min_idx=min_sent, require_following_space=True)
+        if idx != -1:
+            return s[: idx + 1].strip()
+
+        semi = s.rfind(";")
+        if semi >= int(len(s) * 0.55):
+            return s[:semi].rstrip(" ,;:-–—(/") + "…"
+
+        cut = s.rfind(" ")
+        if cut > 80:
+            return s[:cut].rstrip(" ,;:-–—(/") + "…"
+
+    return s
 
 CATEGORIES: List[str] = [
     "1. Fomento à Pesquisa Científica e Tecnológica (Projetos)",

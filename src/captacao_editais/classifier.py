@@ -24,6 +24,7 @@ from .models import (
     STATUS_INELEGIVEL,
     Edital,
     RawOpportunity,
+    clean_summary_text,
 )
 from .money import DEFAULT_FX_RATES, extract_money_info, is_high_value, parse_eu_budget_overview
 from .relevance import detect_non_call
@@ -423,7 +424,7 @@ def classify_opportunity(
     elif days is not None and 0 <= days <= warning_days:
         priority_rank += 25
 
-    summary = (raw.description or "").strip()[:550] or "Verificar detalhes completos no link oficial."
+    summary = clean_summary_text(raw.description or "", max_chars=550) or "Verificar detalhes completos no link oficial."
     sig = content_signature(raw.title, summary, deadline_iso, value_display, raw.pdf_urls[0] if raw.pdf_urls else "")
     funder = primary_funder(raw.agency, raw.title)
     partnership_info = describe_partnership(

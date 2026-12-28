@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .dates import extract_deadline, format_date_br, is_rolling_text, parse_single_date
 from .http_client import HttpClient, HttpClientError
-from .models import RawOpportunity, SourceConfig
+from .models import RawOpportunity, SourceConfig, clean_summary_text
 from .money import parse_eu_budget_overview
 
 _STRIP_TAGS_RE = re.compile(r"<[^>]+>")
@@ -1300,7 +1300,7 @@ def parse_suframa_pp_detail(
         if _PDF_EXT_RE.search(abs_h) and abs_h not in pdfs:
             pdfs.append(abs_h)
 
-    summary = plain[:750]
+    summary = clean_summary_text(plain, max_chars=750)
     if ext_portal:
         summary = "{} | Portal da coordenadora: {}".format(summary, ext_portal)
 

@@ -14,6 +14,7 @@ from .models import (
     STATUS_ABERTO,
     Edital,
     SourceHealth,
+    clean_summary_text,
 )
 from .money import format_brl
 
@@ -93,7 +94,7 @@ def _serialize_edital(e: Edital) -> Dict[str, Any]:
         "adherence": e.adherence or "Média",
         "base_score": int(e.score or 0),
         "matched_themes": themes_pretty,
-        "summary": e.summary or "Consulte os detalhes completos no link oficial do edital.",
+        "summary": clean_summary_text(e.summary or "", max_chars=550) or "Consulte os detalhes completos no link oficial do edital.",
         "value_text": val_display,
         "best_value_brl": best_val,
         "is_high_value": bool(e.is_high_value),
