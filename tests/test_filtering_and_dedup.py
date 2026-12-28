@@ -270,6 +270,53 @@ class TestFilteringAndDedup(unittest.TestCase):
         self.assertTrue(out_single.endswith("…"))
         self.assertTrue(out_single[:-1].endswith("palavra"))
 
+    def test_blocks_reimbursable_credit_lines_but_keeps_non_reimbursable_grants(self) -> None:
+        from captacao_editais.relevance import detect_non_call, is_reimbursable_credit_text
+
+        blocked_cases = [
+            RawOpportunity(
+                title="Fundo Clima - Indústria Verde",
+                url="https://www.bndes.gov.br/wps/portal/site/home/financiamento/produto/fundo-clima",
+                source_id="fundo_clima_bndes", source_name="Fundo Clima",
+                agency="Fundo Clima / BNDES", scope="nacional",
+                description="Financiamento de Inovação para indústria.",
+            ),
+            RawOpportunity(
+                title="Fundo Clima Automático - Projetos de Investimento",
+                url="https://www.bndes.gov.br/wps/portal/site/home/financiamento/produto/fundo-clima/auto",
+                source_id="fundo_clima_bndes", source_name="Fundo Clima",
+                agency="Fundo Clima / BNDES", scope="nacional",
+                description="Financiamento Automático para empresas.",
+            ),
+            RawOpportunity(
+                title="Desenvolvimento Urbano Resiliente e Sustentável",
+                url="https://example.org/urbano",
+                source_id="bndes_chamadas", source_name="BNDES",
+                agency="BNDES", scope="nacional",
+                description="Financiamento de infraestrutura urbana.",
+            ),
+            RawOpportunity(
+                title="BNDES - Crédito Serviços 4.0",
+                url="https://atlasdofomento.com.br/programas/credito-servicos-40",
+                source_id="atlas_do_fomento", source_name="Atlas",
+                agency="BNDES", scope="nacional",
+                description="Linha de crédito para empresas.",
+            ),
+        ]
+        for r in blocked_cases:
+            self.assertTrue(is_reimbursable_credit_text(r.title, r.description, r.url), r.title)
+            self.assertIsNotNone(detect_non_call(r, theme_score=30), r.title)
+
+        allowed = RawOpportunity(
+            title="Chamada Pública FINEP Subvenção Econômica Não Reembolsável em Bioeconomia",
+            url="https://www.finep.gov.br/chamada/bioeconomia-2027",
+            source_id="finep_chamadas", source_name="FINEP",
+            agency="FINEP", scope="nacional",
+            description="Recursos não reembolsáveis e subvenção econômica para projetos de bioeconomia na Amazônia.",
+        )
+        self.assertFalse(is_reimbursable_credit_text(allowed.title, allowed.description, allowed.url))
+        self.assertIsNone(detect_non_call(allowed, theme_score=40))
+
 
 if __name__ == "__main__":
     unittest.main()

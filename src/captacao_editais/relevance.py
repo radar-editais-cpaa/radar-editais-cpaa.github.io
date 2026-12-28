@@ -105,6 +105,37 @@ _MAJOR_KEYWORDS_RE = re.compile(
 )
 
 
+_NON_REIMBURSABLE_ALLOW_RE = re.compile(
+    r"(n[ãa]o\s+reembols[áa]vel|subven[çc][ãa]o\s+econ[ôo]mica|fundo\s+perdido|"
+    r"bolsas?\s+de\s+pesquisa|aux[íi]lio\s+[àa]\s+pesquisa)",
+    re.IGNORECASE,
+)
+
+_REIMBURSABLE_CREDIT_RE = re.compile(
+    r"(financiamento\s+reembols[áa]vel|linha\s+de\s+cr[ée]dito|opera[çc][ãa]o\s+de\s+cr[ée]dito|"
+    r"empr[ée]stimo|cr[ée]dito\s+rural|cr[ée]dito\s+para\s+infraestrutura|"
+    r"bndes\s*[-–—]\s*cr[ée]dito|fundo\s+clima\s+autom[áa]tico|"
+    r"fundo\s+clima\s*[-–—]\s*(?:ind[úu]stria|m[áa]quinas|servi[çc]os|transi[çc][ãa]o|florestas|log[íi]stica)|"
+    r"/financiamento/produto/fundo-clima|financiamento\s+de\s+m[áa]quinas\s+e\s+equipamentos|"
+    r"financiamento\s+autom[áa]tico|financiamento\s+de\s+investimento|financiamento\s+de\s+infraestrutura|"
+    r"desenvolvimento\s+urbano\s+resiliente|transporte\s+coletivo\s+e\s+mobilidade\s+verdes?)",
+    re.IGNORECASE,
+)
+
+
+def is_reimbursable_credit_text(
+    title: str,
+    description: str = "",
+    url: str = "",
+    modality: str = "",
+) -> bool:
+    """Detecta linhas de crédito/empréstimo reembolsáveis (não editais de fomento)."""
+    blob = "{} {} {} {}".format(title or "", description or "", url or "", modality or "")
+    if not _REIMBURSABLE_CREDIT_RE.search(blob):
+        return False
+    return not bool(_NON_REIMBURSABLE_ALLOW_RE.search(blob))
+
+
 def detect_non_call(raw: RawOpportunity, theme_score: int) -> Optional[str]:
     """Retorna o motivo do descarte se o item NÃO parecer um edital relevante à CPAA; senão None."""
     title = (raw.title or "").strip()
@@ -121,6 +152,9 @@ def detect_non_call(raw: RawOpportunity, theme_score: int) -> Optional[str]:
     # Bloqueio temático absoluto (clínica humana/SUS, ciber, fábricas, anexos, links genéricos)
     if _HARD_BLOCK_RE.search(title) or _HARD_BLOCK_RE.search(raw.description or ""):
         return "Fora do escopo temático da Embrapa Amazônia Ocidental (clínica/SUS, fármacos, ciber, anexo ou área não aderente)"
+
+    if is_reimbursable_credit_text(title, raw.description or "", raw.url or ""):
+        return "Linha de crédito/financiamento reembolsável (empréstimo — não é edital de fomento para pesquisadores)"
 
     if _OUT_OF_DOMAIN_RE.search(title) and not _AGRO_OVERRIDE_RE.search(title):
         return "Fora do escopo temático da Embrapa Amazônia Ocidental"

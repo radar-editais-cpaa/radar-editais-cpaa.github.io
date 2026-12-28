@@ -28,6 +28,7 @@ from .models import (
 )
 from .money import DEFAULT_FX_RATES, extract_money_info, is_high_value, parse_eu_budget_overview
 from .pdf_reader import fetch_and_extract_pdf
+from .relevance import is_reimbursable_credit_text
 from .storage import EditalStorage
 
 
@@ -230,6 +231,27 @@ def run_pipeline(
 
         # Atualiza contagem regressiva e encerramentos
         stats.expired_items = storage.refresh_deadlines(urgent_days=urgent_days, warning_days=warning_days)
+
+        # Varredura permanente para remover linhas de crédito/empréstimo já salvas no cache
+        credit_purged = 0
+        for cached_e in storage.get_all():
+            if cached_e.status != STATUS_ABERTO:
+                continue
+            is_fc_bndes_loan = (
+                "fundo clima" in (cached_e.agency or "").lower()
+                and "/financiamento/produto/fundo-clima" in (cached_e.canonical_url or "").lower()
+            )
+            if is_fc_bndes_loan or is_reimbursable_credit_text(
+                cached_e.title, cached_e.summary, cached_e.canonical_url, cached_e.modality
+            ):
+                cached_e.status = STATUS_DESCARTADO
+                cached_e.exclusion_reason = "Linha de crédito/financiamento reembolsável (empréstimo — não é edital de fomento para pesquisadores)"
+                cached_e.is_high_value = False
+                cached_e.needs_manual_review = False
+                storage._insert_or_replace(cached_e)
+                credit_purged += 1
+        if credit_purged:
+            storage.conn.commit()
 
         final_editais = storage.get_all()
         open_items = [e for e in final_editais if e.status == STATUS_ABERTO]

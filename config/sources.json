@@ -316,11 +316,16 @@
     "type": "html_list",
     "tier": "regional_am",
     "scope": "regional_am",
-    "url": "https://www.gov.br/sudam/pt-br/assuntos/chamadas-publicas",
+    "url": "https://www.gov.br/sudam/pt-br/noticias-1/2026",
+    "extra_urls": [
+      "https://www.gov.br/sudam/pt-br/acesso-a-informacoes/acoes-e-programas/programas-e-acoes",
+      "https://www.gov.br/sudam/pt-br/assuntos/convenios-e-ted",
+      "https://www.gov.br/sudam/pt-br"
+    ],
     "fallback_urls": [
       "https://www.gov.br/sudam/pt-br"
     ],
-    "link_patterns": ["edital", "chamada", "chamamento", "selecao", "fomento"],
+    "link_patterns": ["edital", "chamada", "chamamento", "selecao", "seletivo", "fomento", "apls", "sociobiodiversidade", "pesquisa", "inovacao"],
     "enabled": true,
     "major_agency": false,
     "verify_ssl": true
@@ -459,7 +464,7 @@
     "scope": "nacional",
     "url": "https://www.bndes.gov.br/wps/portal/site/home/financiamento/produto/fundo-clima",
     "link_patterns": ["chamada", "edital", "floresta", "clima", "bioeconomia", "selecao"],
-    "enabled": true,
+    "enabled": false,
     "major_agency": true,
     "verify_ssl": true
   },
