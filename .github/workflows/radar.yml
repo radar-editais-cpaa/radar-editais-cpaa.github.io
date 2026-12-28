@@ -2,8 +2,8 @@ name: Radar de Editais — Embrapa Amazônia Ocidental (GitHub Pages)
 
 on:
   schedule:
-    # Segunda e quinta às 06:30 (horário de Brasília = 09:30 UTC)
-    - cron: "30 9 * * 1,4"
+    # Segunda e quinta às 06:17 Brasília / 05:17 Manaus (= 09:17 UTC, minuto fora de pico)
+    - cron: "17 9 * * 1,4"
   workflow_dispatch:
     inputs:
       use_ai:
